@@ -1,0 +1,11 @@
+{
+
+} = These blocks represent scoping of an item or varaible
+anything outside of the scope which not have any outright affec on the rest of the code base
+// var name = value; if you dont equate it to some value it will automatically be set as nil or NULL
+
+//What is a token realy?
+var language = "lox"
+var is the varaible
+[var] [labguage] [=] ["lox"] ;
+Tokens are just reserverd key words I think for now
