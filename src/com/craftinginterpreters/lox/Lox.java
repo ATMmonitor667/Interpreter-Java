@@ -9,10 +9,24 @@ import java.util.List;
 
 public class Lox {
   static boolean hadError = false;
-  static void error(int line, String message)
-  {
+  static boolean hadRuntimeError = false;
+  
+  static void error(int line, String message) {
     report(line, "", message);
+  }
 
+  static void error(Token token, String message) {
+    if (token.type == TokenType.EOF) {
+      report(token.line, " at end", message);
+    } else {
+      report(token.line, " at '" + token.lexeme + "'", message);
+    }
+  }
+
+  static void runtimeError(RuntimeError error) {
+    System.err.println(error.getMessage() +
+        "\n[line " + error.token.line + "]");
+    hadRuntimeError = true;
   }
   private static void report(int line, String where, String message)
   {
@@ -21,38 +35,28 @@ public class Lox {
     hadError = true;
 
   }
+  private static final Interpreter interpreter = new Interpreter();
+
   private static void run(String source)
   {
-    //my interpretation of what is going on here:
-    //First the array thing takes a bytes thing or what ever, reads it from
-    //the file this is the equivalent of open file in python;
-    //Then these bytes are turned into a string with the new String(blah blha)
-    //This new string is then passed into the run function
-    //The run function itself takes a scanner uses the new Scanner function
-    // which is prolly built somewhere else and then parses and prints
-    //each of the indivual tokens hence the for loop
-
     Scanner scanner = new Scanner(source);
     List<Token> tokens = scanner.scanTokens();
 
-    for(Token token: tokens)
-    {
-      System.out.print(token);
-    }
+    Parser parser = new Parser(tokens);
+    Expr expression = parser.parse();
+
+    // Stop if there was a syntax error.
+    if (hadError) return;
+
+    interpreter.interpret(expression);
   }
   private static void runFile(String path ) throws IOException
   {
-    byte[] bytes = Files.readAllBytes(Path.get(path));
+    byte[] bytes = Files.readAllBytes(Paths.get(path));
     run(new String(bytes, Charset.defaultCharset()));
 
-    if(hadError)
-    {
-      System.exit(65); //Exit code 65 indicates a runtime error
-
-    }
-
-    // What does this do?
-
+    if(hadError) System.exit(65); //Exit code 65 indicates a syntax error
+    if(hadRuntimeError) System.exit(70); //Exit code 70 indicates a runtime error
   }
 
   private static void runPrompt() throws IOException

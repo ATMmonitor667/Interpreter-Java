@@ -17,14 +17,21 @@ public class GenerateAst {
  writer.println();
  writer.println("abstract class " + baseName + " {");
 
+ // The AST classes.
+ defineVisitor(writer, baseName, types);
+
  for(String type: types)
  {
      String className = type.split(":")[0].trim();
-     String field  = type.split(":")[1].trim();
+     String fields  = type.split(":")[1].trim();
      defineType(writer, baseName, className, fields);
  }
+
+ // The base accept() method.
+ writer.println();
+ writer.println(" abstract <R> R accept(Visitor<R> visitor);");
+
  writer.println("}");
-writer.println(" abstract <R> R accepts (Visitor<R visitor); ");
 
  writer.close();
  }
@@ -57,6 +64,13 @@ writer.println(" abstract <R> R accepts (Visitor<R visitor); ");
     for (String field : fields) {
      writer.println(" final " + field + ";");
     }
+
+    writer.println();
+    writer.println(" @Override");
+    writer.println(" <R> R accept(Visitor<R> visitor) {");
+    writer.println(" return visitor.visit" + className + baseName + "(this);");
+    writer.println(" }");
+    
     writer.println(" }");
     }
   public static void main(String[] args) throws IOException{
